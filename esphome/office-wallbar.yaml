@@ -1,0 +1,78 @@
+# Office wall-wash light bar (accent lighting for video calls / podcasts).
+# Ready-to-flash template: ONE file, flashed twice (left and right bar).
+# Driven by the office lighting package (packages/office_lighting.yaml), which
+# picks up light.office_wall_left / light.office_wall_right automatically as
+# soon as they exist. Nothing else in HA needs to change. See docs/13.
+#
+# Left bar (defaults below):
+#   esphome run esphome/office-wallbar.yaml
+# Right bar (command-line substitutions override the defaults):
+#   esphome -s device_name office-wall-right -s friendly_name "Office Wall Right" \
+#     run esphome/office-wallbar.yaml
+#
+# Entity id: the light has `name: None`, so it takes the device friendly name:
+#   "Office Wall Left"  -> light.office_wall_left
+#   "Office Wall Right" -> light.office_wall_right
+#
+# Strip: WS2815 at 60 LED/m by default (WS2812-compatible timing, so the
+# chipset below is WS2812). WS2815 is a 12 V part. If you buy a 24 V
+# addressable strip it is usually WS2811/WS2818/GS8208 with several LEDs per
+# IC: set num_leds to the number of addressable pixels (ICs), not LEDs.
+# Wiring: data through a 3.3 V -> 5 V level shifter (74AHCT125) with ~330 ohm
+# in series; WS2815 BI (backup data) on the first pixel to GND; inject power
+# at both ends of runs over ~2 m; common ground between PSU and ESP32.
+substitutions:
+  device_name: office-wall-left
+  friendly_name: Office Wall Left
+  board: esp32dev
+  led_pin: GPIO16
+  num_leds: "120"          # 2 m at 60 LED/m; set to your pixel count
+  rgb_order: GRB           # WS2815 is usually GRB; try RGB/BRG if colours are swapped
+
+packages:
+  base: !include common/base.yaml
+
+# Optional: switch the strip PSU (relay / MOSFET / PSU enable) so it draws
+# nothing when the bar is off. Uncomment both this block and `power_supply:`
+# on the light.
+# power_supply:
+#   - id: wall_psu
+#     pin: GPIO25
+#     enable_time: 50ms
+#     keep_on_time: 10s
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: wall_strip
+    name: None
+    pin: ${led_pin}
+    num_leds: ${num_leds}
+    chipset: WS2812
+    channel_colors: ${rgb_order}   # replaces the deprecated rgb_order option
+    restore_mode: RESTORE_DEFAULT_OFF
+    default_transition_length: 1s
+    # power_supply: wall_psu
+    # Camera-safe modes (call, podcast, present) always send effect "None":
+    # static colour only. The two effects below are for non-camera modes and
+    # their names must match WALL_EFFECTS in office-lighting tools/gen_ha.py.
+    effects:
+      - pulse:
+          name: Slow Breathe
+          transition_length: 3s
+          update_interval: 3s
+          min_brightness: 35%
+          max_brightness: 100%
+      - addressable_lambda:
+          name: Gradient Drift
+          update_interval: 40ms
+          lambda: |-
+            // Slow brightness wave of the current colour drifting along the bar.
+            static uint32_t step = 0;
+            step++;
+            const int n = it.size();
+            for (int i = 0; i < n; i++) {
+              int phase = (int) ((i * 512) / n + step) % 512;
+              int tri = phase < 256 ? phase : 511 - phase;
+              uint8_t scale = 96 + (tri * 159) / 255;
+              it[i] = current_color * scale;
+            }

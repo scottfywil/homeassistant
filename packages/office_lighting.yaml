@@ -1,0 +1,677 @@
+# ============================================================================
+# GENERATED FILE - DO NOT EDIT BY HAND.
+# Source: palette/modes.yaml (palette version 1) in scottfywil/office-lighting
+# Generator: tools/gen_ha.py -> ha/office_lighting.yaml
+# Installed in the homeassistant repo as packages/office_lighting.yaml.
+# Edit the palette, re-run the generator, copy the output. Spec: CONTRACT.md.
+# ============================================================================
+
+input_select:
+  office_lighting_mode:
+    name: Office lighting mode
+    icon: mdi:palette
+    options:
+      - focus
+      - calm
+      - evening
+      - call
+      - podcast
+      - present
+      - fleet
+      - night
+      - 'off'
+input_text:
+  office_lighting_previous_mode:
+    name: Office lighting previous mode
+    icon: mdi:history
+    max: 32
+input_boolean:
+  office_lighting_auto:
+    name: Office lighting automatic modes
+    icon: mdi:auto-mode
+    initial: true
+  office_lighting_presence_off:
+    name: Office lighting off by vacancy
+    icon: mdi:account-off
+mqtt:
+  binary_sensor:
+    - name: Office home-desktop camera
+      unique_id: office_lighting_home_desktop_camera
+      state_topic: office/presence/home-desktop/camera
+      payload_on: 'ON'
+      payload_off: 'OFF'
+      availability_topic: office/lighting/agent/home-desktop/availability
+      payload_available: online
+      payload_not_available: offline
+      icon: mdi:webcam
+    - name: Office home-desktop microphone
+      unique_id: office_lighting_home_desktop_microphone
+      state_topic: office/presence/home-desktop/microphone
+      payload_on: 'ON'
+      payload_off: 'OFF'
+      availability_topic: office/lighting/agent/home-desktop/availability
+      payload_available: online
+      payload_not_available: offline
+      icon: mdi:microphone
+  sensor:
+    - name: Office inference02 health
+      unique_id: office_lighting_inference02_health
+      state_topic: office/fleet/inference02/health
+      value_template: "{{ value_json.status }}"
+      json_attributes_topic: office/fleet/inference02/health
+      availability_topic: office/lighting/agent/inference02/availability
+      payload_available: online
+      payload_not_available: offline
+      icon: mdi:expansion-card
+    - name: Office inference03 health
+      unique_id: office_lighting_inference03_health
+      state_topic: office/fleet/inference03/health
+      value_template: "{{ value_json.status }}"
+      json_attributes_topic: office/fleet/inference03/health
+      availability_topic: office/lighting/agent/inference03/availability
+      payload_available: online
+      payload_not_available: offline
+      icon: mdi:expansion-card
+script:
+  office_lighting_apply_focus:
+    alias: Office lighting - apply Focus
+    description: Generated from palette mode 'focus'. Sets room, desk and (if present) wall lights.
+    icon: mdi:target
+    mode: restart
+    sequence:
+      - action: light.turn_on
+        continue_on_error: true
+        target:
+          entity_id: light.0x7cb94c6854810000
+        data:
+          color_temp_kelvin: 4500
+          brightness_pct: 80
+          transition: 2
+      - action: light.turn_on
+        continue_on_error: true
+        target:
+          entity_id: light.office_tv_backlight
+        data:
+          rgb_color:
+            - 255
+            - 255
+            - 255
+          brightness_pct: 45
+          transition: 2
+      - variables:
+          walls: "{{ states.light | selectattr('entity_id', 'in', ['light.office_wall_left', 'light.office_wall_right']) | rejectattr('state', 'eq', 'unavailable') | map(attribute='entity_id') | list }}"
+      - if:
+          - condition: template
+            value_template: "{{ walls | count > 0 }}"
+        then:
+          - action: light.turn_on
+            continue_on_error: true
+            target:
+              entity_id: "{{ walls }}"
+            data:
+              rgb_color:
+                - 43
+                - 104
+                - 232
+              effect: None
+              brightness_pct: 25
+              transition: 2
+  office_lighting_apply_calm:
+    alias: Office lighting - apply Calm
+    description: Generated from palette mode 'calm'. Sets room, desk and (if present) wall lights.
+    icon: mdi:leaf
+    mode: restart
+    sequence:
+      - action: light.turn_on
+        continue_on_error: true
+        target:
+          entity_id: light.0x7cb94c6854810000
+        data:
+          color_temp_kelvin: 3400
+          brightness_pct: 50
+          transition: 2
+      - action: light.turn_on
+        continue_on_error: true
+        target:
+          entity_id: light.office_tv_backlight
+        data:
+          rgb_color:
+            - 56
+            - 182
+            - 168
+          brightness_pct: 25
+          transition: 2
+      - variables:
+          walls: "{{ states.light | selectattr('entity_id', 'in', ['light.office_wall_left', 'light.office_wall_right']) | rejectattr('state', 'eq', 'unavailable') | map(attribute='entity_id') | list }}"
+      - if:
+          - condition: template
+            value_template: "{{ walls | count > 0 }}"
+        then:
+          - action: light.turn_on
+            continue_on_error: true
+            target:
+              entity_id: "{{ walls }}"
+            data:
+              rgb_color:
+                - 61
+                - 77
+                - 183
+              effect: None
+              brightness_pct: 25
+              transition: 2
+  office_lighting_apply_evening:
+    alias: Office lighting - apply Evening
+    description: Generated from palette mode 'evening'. Sets room, desk and (if present) wall lights.
+    icon: mdi:weather-sunset
+    mode: restart
+    sequence:
+      - action: light.turn_on
+        continue_on_error: true
+        target:
+          entity_id: light.0x7cb94c6854810000
+        data:
+          color_temp_kelvin: 2700
+          brightness_pct: 45
+          transition: 2
+      - action: light.turn_on
+        continue_on_error: true
+        target:
+          entity_id: light.office_tv_backlight
+        data:
+          rgb_color:
+            - 255
+            - 150
+            - 46
+          brightness_pct: 25
+          transition: 2
+      - variables:
+          walls: "{{ states.light | selectattr('entity_id', 'in', ['light.office_wall_left', 'light.office_wall_right']) | rejectattr('state', 'eq', 'unavailable') | map(attribute='entity_id') | list }}"
+      - if:
+          - condition: template
+            value_template: "{{ walls | count > 0 }}"
+        then:
+          - action: light.turn_on
+            continue_on_error: true
+            target:
+              entity_id: "{{ walls }}"
+            data:
+              rgb_color:
+                - 230
+                - 101
+                - 26
+              effect: None
+              brightness_pct: 20
+              transition: 2
+  office_lighting_apply_call:
+    alias: Office lighting - apply Video call
+    description: Generated from palette mode 'call'. Sets room, desk and (if present) wall lights.
+    icon: mdi:video
+    mode: restart
+    sequence:
+      - action: light.turn_on
+        continue_on_error: true
+        target:
+          entity_id: light.0x7cb94c6854810000
+        data:
+          color_temp_kelvin: 4800
+          brightness_pct: 85
+          transition: 2
+      - action: light.turn_off
+        continue_on_error: true
+        target:
+          entity_id: light.office_tv_backlight
+        data:
+          transition: 2
+      - variables:
+          walls: "{{ states.light | selectattr('entity_id', 'in', ['light.office_wall_left', 'light.office_wall_right']) | rejectattr('state', 'eq', 'unavailable') | map(attribute='entity_id') | list }}"
+      - if:
+          - condition: template
+            value_template: "{{ walls | count > 0 }}"
+        then:
+          - action: light.turn_on
+            continue_on_error: true
+            target:
+              entity_id: "{{ walls }}"
+            data:
+              rgb_color:
+                - 43
+                - 124
+                - 233
+              effect: None
+              brightness_pct: 42
+              transition: 2
+  office_lighting_apply_podcast:
+    alias: Office lighting - apply Podcast / recording
+    description: Generated from palette mode 'podcast'. Sets room, desk and (if present) wall lights.
+    icon: mdi:microphone
+    mode: restart
+    sequence:
+      - action: light.turn_on
+        continue_on_error: true
+        target:
+          entity_id: light.0x7cb94c6854810000
+        data:
+          color_temp_kelvin: 4600
+          brightness_pct: 85
+          transition: 2
+      - action: light.turn_off
+        continue_on_error: true
+        target:
+          entity_id: light.office_tv_backlight
+        data:
+          transition: 2
+      - variables:
+          walls: "{{ states.light | selectattr('entity_id', 'in', ['light.office_wall_left', 'light.office_wall_right']) | rejectattr('state', 'eq', 'unavailable') | map(attribute='entity_id') | list }}"
+      - if:
+          - condition: template
+            value_template: "{{ walls | count > 0 }}"
+        then:
+          - action: light.turn_on
+            continue_on_error: true
+            target:
+              entity_id: "{{ walls }}"
+            data:
+              rgb_color:
+                - 108
+                - 63
+                - 242
+              effect: None
+              brightness_pct: 48
+              transition: 2
+  office_lighting_apply_present:
+    alias: Office lighting - apply Presenting
+    description: Generated from palette mode 'present'. Sets room, desk and (if present) wall lights.
+    icon: mdi:presentation
+    mode: restart
+    sequence:
+      - action: light.turn_on
+        continue_on_error: true
+        target:
+          entity_id: light.0x7cb94c6854810000
+        data:
+          color_temp_kelvin: 5000
+          brightness_pct: 90
+          transition: 2
+      - action: light.turn_off
+        continue_on_error: true
+        target:
+          entity_id: light.office_tv_backlight
+        data:
+          transition: 2
+      - variables:
+          walls: "{{ states.light | selectattr('entity_id', 'in', ['light.office_wall_left', 'light.office_wall_right']) | rejectattr('state', 'eq', 'unavailable') | map(attribute='entity_id') | list }}"
+      - if:
+          - condition: template
+            value_template: "{{ walls | count > 0 }}"
+        then:
+          - action: light.turn_on
+            continue_on_error: true
+            target:
+              entity_id: "{{ walls }}"
+            data:
+              rgb_color:
+                - 43
+                - 130
+                - 168
+              effect: None
+              brightness_pct: 30
+              transition: 2
+  office_lighting_apply_fleet:
+    alias: Office lighting - apply Fleet showcase
+    description: Generated from palette mode 'fleet'. Sets room, desk and (if present) wall lights.
+    icon: mdi:server-network
+    mode: restart
+    sequence:
+      - action: light.turn_on
+        continue_on_error: true
+        target:
+          entity_id: light.0x7cb94c6854810000
+        data:
+          color_temp_kelvin: 4000
+          brightness_pct: 25
+          transition: 2
+      - action: light.turn_on
+        continue_on_error: true
+        target:
+          entity_id: light.office_tv_backlight
+        data:
+          rgb_color:
+            - 0
+            - 212
+            - 154
+          brightness_pct: 45
+          transition: 2
+      - variables:
+          walls: "{{ states.light | selectattr('entity_id', 'in', ['light.office_wall_left', 'light.office_wall_right']) | rejectattr('state', 'eq', 'unavailable') | map(attribute='entity_id') | list }}"
+      - if:
+          - condition: template
+            value_template: "{{ walls | count > 0 }}"
+        then:
+          - action: light.turn_on
+            continue_on_error: true
+            target:
+              entity_id: "{{ walls }}"
+            data:
+              rgb_color:
+                - 112
+                - 64
+                - 255
+              effect: None
+              brightness_pct: 55
+              transition: 2
+  office_lighting_apply_night:
+    alias: Office lighting - apply Night
+    description: Generated from palette mode 'night'. Sets room, desk and (if present) wall lights.
+    icon: mdi:weather-night
+    mode: restart
+    sequence:
+      - action: light.turn_off
+        continue_on_error: true
+        target:
+          entity_id: light.0x7cb94c6854810000
+        data:
+          transition: 2
+      - action: light.turn_on
+        continue_on_error: true
+        target:
+          entity_id: light.office_tv_backlight
+        data:
+          rgb_color:
+            - 255
+            - 51
+            - 0
+          brightness_pct: 3
+          transition: 2
+      - variables:
+          walls: "{{ states.light | selectattr('entity_id', 'in', ['light.office_wall_left', 'light.office_wall_right']) | rejectattr('state', 'eq', 'unavailable') | map(attribute='entity_id') | list }}"
+      - if:
+          - condition: template
+            value_template: "{{ walls | count > 0 }}"
+        then:
+          - action: light.turn_off
+            continue_on_error: true
+            target:
+              entity_id: "{{ walls }}"
+            data:
+              transition: 2
+  office_lighting_apply_off:
+    alias: Office lighting - apply Off
+    description: Generated from palette mode 'off'. Sets room, desk and (if present) wall lights.
+    icon: mdi:lightbulb-off
+    mode: restart
+    sequence:
+      - action: light.turn_off
+        continue_on_error: true
+        target:
+          entity_id: light.0x7cb94c6854810000
+        data:
+          transition: 2
+      - action: light.turn_off
+        continue_on_error: true
+        target:
+          entity_id: light.office_tv_backlight
+        data:
+          transition: 2
+      - variables:
+          walls: "{{ states.light | selectattr('entity_id', 'in', ['light.office_wall_left', 'light.office_wall_right']) | rejectattr('state', 'eq', 'unavailable') | map(attribute='entity_id') | list }}"
+      - if:
+          - condition: template
+            value_template: "{{ walls | count > 0 }}"
+        then:
+          - action: light.turn_off
+            continue_on_error: true
+            target:
+              entity_id: "{{ walls }}"
+            data:
+              transition: 2
+  office_lighting_set_mode:
+    alias: Office lighting - set mode
+    description: Select an office lighting mode. Re-applies the mode if it is already selected.
+    icon: mdi:palette
+    mode: queued
+    fields:
+      mode:
+        name: Mode
+        description: Mode id from the office lighting palette.
+        required: true
+        example: focus
+        selector:
+          select:
+            options:
+              - focus
+              - calm
+              - evening
+              - call
+              - podcast
+              - present
+              - fleet
+              - night
+              - 'off'
+    sequence:
+      - condition: template
+        value_template: "{{ mode in state_attr('input_select.office_lighting_mode', 'options') }}"
+      - if:
+          - condition: template
+            value_template: "{{ is_state('input_select.office_lighting_mode', mode) }}"
+        then:
+          - action: script.turn_on
+            target:
+              entity_id: "script.office_lighting_apply_{{ mode }}"
+        else:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.office_lighting_mode
+            data:
+              option: "{{ mode }}"
+automation:
+  - id: office_lighting_apply_on_mode_change
+    alias: Office lighting - apply mode on change
+    description: Run the matching apply script and publish the retained mode for the agents.
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: input_select.office_lighting_mode
+        to: null
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.to_state.state in ['focus', 'calm', 'evening', 'call', 'podcast', 'present', 'fleet', 'night', 'off'] }}"
+    actions:
+      - action: script.turn_on
+        target:
+          entity_id: "script.office_lighting_apply_{{ trigger.to_state.state }}"
+      - action: mqtt.publish
+        continue_on_error: true
+        data:
+          topic: office/lighting/mode
+          payload: "{{ trigger.to_state.state }}"
+          retain: true
+  - id: office_lighting_publish_state
+    alias: Office lighting - publish mode and palette version
+    description: Re-publish retained mode and palette version on start and after a reload.
+    mode: restart
+    triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: automation_reloaded
+    actions:
+      - delay:
+          seconds: 15
+      - action: mqtt.publish
+        continue_on_error: true
+        data:
+          topic: office/lighting/palette_version
+          payload: '1'
+          retain: true
+      - if:
+          - condition: template
+            value_template: "{{ states('input_select.office_lighting_mode') in ['focus', 'calm', 'evening', 'call', 'podcast', 'present', 'fleet', 'night', 'off'] }}"
+        then:
+          - action: mqtt.publish
+            continue_on_error: true
+            data:
+              topic: office/lighting/mode
+              payload: "{{ states('input_select.office_lighting_mode') }}"
+              retain: true
+  - id: office_lighting_camera_on
+    alias: Office lighting - camera on switches to call
+    description: Remember the current mode and switch to call, unless a camera-safe mode is already set.
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.office_home_desktop_camera
+        to: 'on'
+    conditions:
+      - condition: state
+        entity_id: input_boolean.office_lighting_auto
+        state: 'on'
+      - condition: template
+        value_template: "{{ states('input_select.office_lighting_mode') not in ['call', 'podcast', 'present'] }}"
+    actions:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.office_lighting_previous_mode
+        data:
+          value: "{{ states('input_select.office_lighting_mode') }}"
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.office_lighting_mode
+        data:
+          option: call
+  - id: office_lighting_camera_off
+    alias: Office lighting - camera off restores previous mode
+    description: After the camera has been off for 20 s, restore the remembered mode if still in call.
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.office_home_desktop_camera
+        to: 'off'
+        for:
+          seconds: 20
+    conditions:
+      - condition: state
+        entity_id: input_boolean.office_lighting_auto
+        state: 'on'
+      - condition: template
+        value_template: "{{ states('input_select.office_lighting_mode') in ['call'] }}"
+    actions:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.office_lighting_mode
+        data:
+          option: "{% set prev = states('input_text.office_lighting_previous_mode') %}{% if prev in state_attr('input_select.office_lighting_mode', 'options') and prev not in ['call'] %}{{ prev }}{% elif is_state('sun.sun', 'below_horizon') %}evening{% else %}focus{% endif %}"
+  - id: office_lighting_vacancy_off
+    alias: Office lighting - vacancy turns lights off
+    description: Presence clear for 10 min -> off. Harmless until the office multisensor exists.
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.office_sensor_presence
+        to: 'off'
+        for:
+          minutes: 10
+    conditions:
+      - condition: state
+        entity_id: input_boolean.office_lighting_auto
+        state: 'on'
+      - condition: template
+        value_template: "{{ has_value('binary_sensor.office_sensor_presence') }}"
+      - condition: template
+        value_template: "{{ states('input_select.office_lighting_mode') not in ['off', 'call', 'podcast'] }}"
+    actions:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.office_lighting_previous_mode
+        data:
+          value: "{{ states('input_select.office_lighting_mode') }}"
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.office_lighting_presence_off
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.office_lighting_mode
+        data:
+          option: 'off'
+  - id: office_lighting_presence_return
+    alias: Office lighting - presence restores previous mode
+    description: Presence returns after a vacancy-off -> restore the remembered mode (or focus/evening by sun).
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.office_sensor_presence
+        to: 'on'
+    conditions:
+      - condition: state
+        entity_id: input_boolean.office_lighting_auto
+        state: 'on'
+      - condition: template
+        value_template: "{{ has_value('binary_sensor.office_sensor_presence') }}"
+      - condition: state
+        entity_id: input_boolean.office_lighting_presence_off
+        state: 'on'
+      - condition: template
+        value_template: "{{ states('input_select.office_lighting_mode') in ['off'] }}"
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.office_lighting_presence_off
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.office_lighting_mode
+        data:
+          option: "{% set prev = states('input_text.office_lighting_previous_mode') %}{% if prev in state_attr('input_select.office_lighting_mode', 'options') and prev not in ['off', 'call'] %}{{ prev }}{% elif is_state('sun.sun', 'below_horizon') %}evening{% else %}focus{% endif %}"
+  - id: office_lighting_clear_vacancy_flag
+    alias: Office lighting - clear vacancy flag on manual change
+    description: Any mode other than off means the vacancy-off no longer applies.
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: input_select.office_lighting_mode
+        to: null
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.to_state.state != 'off' }}"
+      - condition: state
+        entity_id: input_boolean.office_lighting_presence_off
+        state: 'on'
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.office_lighting_presence_off
+  - id: office_lighting_sunset_evening
+    alias: Office lighting - sunset switches to evening
+    mode: single
+    triggers:
+      - trigger: sun
+        event: sunset
+    conditions:
+      - condition: state
+        entity_id: input_boolean.office_lighting_auto
+        state: 'on'
+      - condition: template
+        value_template: "{{ states('input_select.office_lighting_mode') in ['focus', 'calm'] }}"
+    actions:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.office_lighting_mode
+        data:
+          option: evening
+  - id: office_lighting_night_2300
+    alias: Office lighting - 23:00 switches to night
+    description: Not during a call or podcast; also left alone when the lights are off.
+    mode: single
+    triggers:
+      - trigger: time
+        at: '23:00:00'
+    conditions:
+      - condition: state
+        entity_id: input_boolean.office_lighting_auto
+        state: 'on'
+      - condition: template
+        value_template: "{{ states('input_select.office_lighting_mode') not in ['call', 'podcast', 'night', 'off'] }}"
+    actions:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.office_lighting_mode
+        data:
+          option: night

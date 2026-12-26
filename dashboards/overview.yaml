@@ -28,6 +28,89 @@ views:
             entities:
               - switch.garage_relay_relay_1
               - light.desk_leds_led_strip
+      # Office lighting: packages/office_lighting.yaml (generated from the
+      # office-lighting palette). See docs/13-office-lighting.md.
+      - type: grid
+        cards:
+          - type: heading
+            heading: Office lighting
+          - type: entities
+            title: Mode
+            entities:
+              - entity: input_select.office_lighting_mode
+                name: Mode
+              - entity: input_boolean.office_lighting_auto
+                name: Automatic modes
+              - entity: binary_sensor.office_home_desktop_camera
+                name: Camera (home-desktop)
+              - entity: binary_sensor.office_home_desktop_microphone
+                name: Microphone (home-desktop)
+          - type: grid
+            columns: 5
+            square: false
+            cards:
+              - type: button
+                name: Call
+                icon: mdi:video
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: script.office_lighting_set_mode
+                  data:
+                    mode: "call"
+              - type: button
+                name: Podcast
+                icon: mdi:microphone
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: script.office_lighting_set_mode
+                  data:
+                    mode: "podcast"
+              - type: button
+                name: Focus
+                icon: mdi:target
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: script.office_lighting_set_mode
+                  data:
+                    mode: "focus"
+              - type: button
+                name: Evening
+                icon: mdi:weather-sunset
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: script.office_lighting_set_mode
+                  data:
+                    mode: "evening"
+              - type: button
+                name: Off
+                icon: mdi:lightbulb-off
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: script.office_lighting_set_mode
+                  data:
+                    mode: "off"
+          - type: entities
+            title: Fleet health
+            entities:
+              - entity: sensor.office_inference02_health
+                name: inference02
+              - type: attribute
+                entity: sensor.office_inference02_health
+                attribute: gpu_temp_max
+                name: inference02 GPU max
+                suffix: " °C"
+              - entity: sensor.office_inference03_health
+                name: inference03
+              - type: attribute
+                entity: sensor.office_inference03_health
+                attribute: gpu_temp_max
+                name: inference03 GPU max
+                suffix: " °C"
       - type: grid
         cards:
           - type: heading
