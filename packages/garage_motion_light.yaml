@@ -44,6 +44,11 @@ automation:
     triggers:
       - trigger: state
         entity_id: event.garage_camera_motion
+      # Zigbee garage motion sensor, merged 2026-12-26 from a UI-created copy of this
+      # automation that reused the same id (HA ignored one of them: duplicate id).
+      - trigger: state
+        entity_id: binary_sensor.garage_motion_sensor_occupancy
+        to: "on"
       - trigger: state
         entity_id: binary_sensor.0xffffb40e0601d430_contact
         to: "on"

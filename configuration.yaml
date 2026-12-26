@@ -11,7 +11,7 @@ scene ui: !include scenes.yaml
 
 # Git-managed YAML dashboard alongside the default UI dashboard
 lovelace:
-  mode: storage
+  # 'mode: storage' removed 2026-12-26: HA 2026.12 dropped the option (storage is the default)
   dashboards:
     yaml-overview:
       mode: yaml

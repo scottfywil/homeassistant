@@ -89,8 +89,8 @@ symlinks) · Git pull · Tailscale · Terminal & SSH.
 | Philips Hue | 4 | via Hue Bridge (local) |
 | Roborock | 2 | account-linked |
 | Synology DSM (Nas01, .100) | 6 | admin-group account, port 5000, SSL off |
-| OctoPrint — Prusa Mini (.141) | 1 | → Workout Room |
-| OctoPrint — Prusa MK3S+ (.153) | 1 | → Workout Room |
+| OctoPrint — Prusa Mini (.141) | 0 | **Config entry no longer present (found 2026-12-26)**; lamp automation now follows the MK3S+ only — re-add both when restored |
+| OctoPrint — Prusa MK3S+ (.153) | 1 | → Workout Room. 2026-12-26: `setup_retry` (timed out; OctoPrint host not answering) |
 | Govee (`govee_ble` + **govee2mqtt**) | 4 BLE + ~24 via bridge (~142 entities) | 4 local BLE temp/humidity sensors; full Govee account via the govee2mqtt add-on in **API-key mode**. See Govee note below |
 | iBeacon Tracker | 4 | |
 | HP LaserJet (IPP) | 1 | printer status |
