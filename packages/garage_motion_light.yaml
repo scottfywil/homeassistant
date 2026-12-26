@@ -13,8 +13,8 @@
 #     Garage area, which is what made light.garage_light look like a
 #     reasonable guess; it doesn't exist, so light.turn_on/light.turn_off
 #     silently no-op'd on every trigger with nothing visible to say why.
-#   event.garage_camera_motion  — the Nest garage camera's motion event,
-#     confirmed live 2026-09-18 (unchanged from the first version).
+#   event.garage_garage_motion  — the Nest garage camera's motion event
+#     (was event.garage_camera_motion until the entity was renamed; fixed 2026-12-26).
 #
 # Door triggers added 2026-09-18, all confirmed live via each entity's own
 # settings dialog:
@@ -42,8 +42,12 @@ automation:
     id: garage_light_follows_motion
     mode: restart
     triggers:
+      # Nest garage camera motion. Was event.garage_camera_motion, which no longer
+      # exists (checked 2026-12-26); the live entity is event.garage_garage_motion
+      # (integration nest, device "Garage", Google Nest Camera, event_types
+      # camera_motion/camera_person/camera_sound).
       - trigger: state
-        entity_id: event.garage_camera_motion
+        entity_id: event.garage_garage_motion
       # Zigbee garage motion sensor, merged 2026-12-26 from a UI-created copy of this
       # automation that reused the same id (HA ignored one of them: duplicate id).
       - trigger: state
