@@ -475,6 +475,8 @@ automation:
     conditions:
       - condition: template
         value_template: "{{ trigger.to_state.state in ['focus', 'calm', 'evening', 'call', 'podcast', 'present', 'fleet', 'night', 'off'] }}"
+      - condition: template
+        value_template: "{{ trigger.from_state is not none and trigger.from_state.state not in ['unknown', 'unavailable'] }}"
     actions:
       - action: script.turn_on
         target:
