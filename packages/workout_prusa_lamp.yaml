@@ -13,6 +13,12 @@
 # Note: OctoPrint's "Printing" binary_sensor is OFF while a job is paused. If a
 # paused job should also keep the lamp on, key off sensor.octoprint_current_state
 # (+ _2) instead, with state in [printing, pausing, paused, resuming].
+#
+# 2026-12-26: the Prusa Mini's OctoPrint config entry no longer exists in HA, so
+# binary_sensor.octoprint_printing is gone and the automation errored on every run
+# ("unknown entity"). It now follows only the MK3S+ (_2). When the Mini's OctoPrint
+# integration is added back, re-add binary_sensor.octoprint_printing (check the new
+# entity ID in the registry first) to BOTH the trigger and the condition.
 automation:
   - alias: "Workout - Prusa Lamp follows print jobs"
     id: workout_prusa_lamp_follow
@@ -20,7 +26,6 @@ automation:
     triggers:
       - trigger: state
         entity_id:
-          - binary_sensor.octoprint_printing
           - binary_sensor.octoprint_printing_2
       - trigger: homeassistant
         event: start
@@ -29,7 +34,6 @@ automation:
           - conditions:
               - condition: state
                 entity_id:
-                  - binary_sensor.octoprint_printing
                   - binary_sensor.octoprint_printing_2
                 match: any
                 state: "on"
