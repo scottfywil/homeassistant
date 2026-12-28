@@ -52,6 +52,7 @@ Follow the runbooks in order:
 10. [Remote verification from a cloud Claude session](docs/10-remote-verification.md)
 11. [Reolink doorbell](docs/11-reolink-doorbell.md)
 12. [Frigate NVR on a dedicated box](docs/12-frigate-nvr.md)
+13. [Office lighting (modes, agents, wall bars)](docs/13-office-lighting.md)
 
 ## Secrets
 
