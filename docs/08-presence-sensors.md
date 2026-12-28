@@ -1,6 +1,11 @@
 # 08 — Presence Sensors: Build Plan and BOM
 
-Strategy: **DIY ESP32 multisensors with mmWave radar** in rooms where people
+**December 28 planning update.** The DIY design below remains a reference.
+The [integration record](09-integrations-status.md) identifies the four purchased
+wall sensors as WZ-M100-ZB-24G. The selected rooms are the living room, rec room
+and both boys’ bedrooms. Verify pairing before building automations around those devices.
+
+Original strategy: **DIY ESP32 multisensors with mmWave radar** in rooms where people
 sit still; **cheap Zigbee PIR** in transit spaces; **humidity** drives the
 bathrooms. mmWave (LD2410C) detects breathing-level micro-motion, so lights
 stay on for a person reading in a chair — the thing PIR can't do.

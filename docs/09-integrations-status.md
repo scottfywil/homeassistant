@@ -1,7 +1,8 @@
 # 09 — Integrations Status (living doc)
 
-Snapshot of what's actually running on the box. Update as integrations are
-added. Last updated: **2026-11-03**.
+Integration history and configuration notes. Reviewed against the repository on
+**2026-12-28**. Device observations retain their original dates. Pairing and live
+entity availability were not rechecked during this review.
 
 ## Platform state
 
@@ -34,22 +35,25 @@ symlinks) · Git pull · Tailscale · Terminal & SSH.
   unreliable motion events — "works sometimes" — see the garage motion-light
   section below): 2× **SONOFF SNZB-03P** (PIR, same model as the existing
   spares) + 4× **WenzhiIoT Zigbee 24GHz mmWave presence sensor** (Tuya-based;
-  marketed for Tuya Smart Life + Home Assistant/Zigbee2MQTT). Z2M has a
-  supported-device page for this family under vendor **Wenzhi**, model
-  `MTD285-ZB` — exposes `presence` (binary) + `state` (none/presence/move),
-  `illuminance`, configurable `min_distance`/`max_distance` detection gates
-  (0–8.4m) and per-zone sensitivity thresholds, plus `delay_time`/`block_time`
-  tuning — richer than a plain on/off motion sensor, closer to the DIY
-  LD2410C build's capability. If Z2M doesn't auto-recognize the exact unit's
-  manufacturer ID, the seller's listings offer an external converter file on
-  request. Not yet paired. **Planned placement:**
-  - 1× SNZB-03P → **Garage** (to become a 5th trigger in
-    `packages/garage_motion_light.yaml`, additive alongside the Nest camera
-    and the three door sensors — "keep both" per user decision).
+  marketed for Tuya Smart Life + Home Assistant/Zigbee2MQTT).
+  - **Correction 2026-11-04 (units arrived):** the box label reads
+    **SKU `WZ-M100-ZB-24G`, "Wall Mount + ZigBee 24G"** — the WZ-M100
+    (ZY-M100-module) family, **not** the `MTD285-ZB` this entry first named
+    (that was inferred from the brand name before the units were in hand).
+    Confirm the model, supported entities and units in Zigbee2MQTT after pairing.
+    The exact fingerprint and supported settings remain unverified. Check reporting
+    frequency before adding target-distance sensors to Recorder.
+    The November notes suggest checking `presence`, `target_distance`, `illuminance`,
+    `sensitivity`, `minimum_range`, `maximum_range`, `detection_delay` and `fading_time`.
+    Verify the exact device fingerprint before considering the proposed `time_start`
+    setting or excluding `*_target_distance` from Recorder.
+  - **Placement plan** from November 4, with the December garage update below.
+  - 1× SNZB-03P planned for the garage. The [garage package](../packages/garage_motion_light.yaml)
+    now includes a Zigbee motion trigger. The configuration alone does not identify its SKU.
   - 1× SNZB-03P → still unassigned.
-  - 2× WenzhiIoT mmWave → **Living Room** and **Rec Room**.
-  - 2× WenzhiIoT mmWave → undecided: either **Office** (upstairs) +
-    **Megan's office** (basement), or one in each of the **boys' bedrooms**.
+  - 4× WenzhiIoT mmWave → **Living Room**, **Rec Room**, **Hunter's
+    Bedroom**, **Sam's Bedroom** (boys' rooms chosen over the two offices,
+    decided 2026-11-04).
   - A ready-made **ThirdReality Smart Presence Sensor R3** (60GHz mmWave,
     USB-C powered, confirmed Z2M support under model `3RPL01084Z`) was
     researched and considered for the garage specifically, but the user opted
@@ -450,7 +454,7 @@ further motion.
 
 - **Package:** `packages/garage_motion_light.yaml` — one automation
   (`automation.garage_light_follows_motion`, `mode: restart`). Triggers on
-  `event.garage_camera_motion` changing state (Nest SDM camera sensors are `event` entities —
+  `event.garage_garage_motion` changing state (Nest SDM camera sensors are `event` entities —
   each detection just bumps the state to a new timestamp, so a plain `trigger: state` with no
   `to:`/`from:` catches every one); turns the light on, delays 15 minutes, turns it off. Each
   new motion event cancels the pending delay and restarts it — one automation, no helper
@@ -469,7 +473,9 @@ further motion.
   brand not previously documented under a garage device; `switch.*` domain, shows as
   "Outlet" in the UI). Fixed by switching `light.turn_on`/`light.turn_off` to
   `switch.turn_on`/`switch.turn_off` against the real ID. `event.garage_camera_motion` (the
-  Nest trigger) was correct from the start and unchanged.
+  original Nest trigger) was replaced on December 26 with `event.garage_garage_motion`.
+  The same package includes `binary_sensor.garage_motion_sensor_occupancy` turning on.
+  The camera, Zigbee motion sensor and three door contacts share one 15-minute timer.
 - **Diagnostic note for next time:** the device's "Related" panel in the UI
   (Settings → Devices & Services → Devices → the device page) shows what automations
   reference it — "No automations, scripts or scenes reference this device yet" was the
