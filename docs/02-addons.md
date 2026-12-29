@@ -1,5 +1,7 @@
 # 02 — Install and Configure Add-ons
 
+Follow the [deployment credential policy](../README.md#deployment-credentials). Provision actual add-on passwords on the controller separately from Git. Keep example secrets synthetic.
+
 Install order matters: Mosquitto before Zigbee2MQTT.
 
 All add-ons: Settings → Add-ons → Add-on Store. For each one below, enable

@@ -1,5 +1,9 @@
 # Home Assistant — Home Automation Config
 
+## Deployment credentials
+
+The Git Pull add-on continues to deploy configuration. Keep device secrets in protected runtime storage. For any GitHub Actions deployment, use OpenID Connect with a dedicated Azure identity, read narrowly scoped values from Azure Key Vault and keep API key recovery copies in Keeper. CI checks use example values only. Never publish live credentials.
+
 Git-managed configuration for a Home Assistant-based home automation system:
 one local-first controller unifying Alexa, third-party smart devices (WiFi,
 Zigbee, cloud), and custom ESP32 boards running ESPHome.
