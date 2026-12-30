@@ -1,4 +1,12 @@
-# Cabinet open/tamper alerts — email (SMTP2GO) + SMS (Twilio toll-free).
+# Cabinet alerts.
+#
+# OPEN   -> Teams message to Scott ONLY, delivered by ha_alarm_alert.py on
+#           agentautomation (hermes-alarm-alert.service). The two "opened"
+#           automations that used to email+SMS were removed 2026-12-29 at
+#           Scott's direction ("just sent me a teams message from now on").
+#           The group sensors below STAY — the service watches them over the
+#           HA websocket; hermes-watchdog covers the service.
+# TAMPER -> unchanged: email (SMTP2GO) + SMS (Twilio toll-free), below.
 #
 # ✅ Twilio toll-free verification for +1 (877) 600-5343 was APPROVED 2026-07-30
 #    (request HHd1ae8477c43c4872175bc9ce91f5aa16). Consent is collected on the
@@ -9,7 +17,9 @@
 # in /config/secrets.yaml on the box (CI passes with secrets.yaml.example, but
 # GitOps deploys main to the box and a missing !secret fails the config check
 # mid-restart). Still required there: twilio_account_sid, twilio_auth_token,
-# twilio_from_number, alert_sms_scott, alert_sms_wife.
+# twilio_from_number, alert_sms_scott, alert_sms_wife — all present on the box
+# already (the tamper automation below uses them live), so they no longer
+# block a merge.
 #
 # EMAIL: there is deliberately NO `notify: platform: smtp` block here. YAML SMTP
 # is removed in HA 2027.1, and the SMTP2GO credentials now live only in a UI
@@ -62,62 +72,6 @@ notify:
     from_number: !secret twilio_from_number
 
 automation:
-  - alias: "Cabinet - Liquor Cabinet opened"
-    id: cabinet_liquor_opened
-    triggers:
-      - trigger: state
-        entity_id: binary_sensor.liquor_cabinet_doors
-        from: "off"
-        to: "on"
-    actions:
-      - action: notify.send_message
-        target:
-          entity_id:
-            - notify.garage_alert_email_swilson_hubwisetech_com
-            - notify.garage_alert_email_megan
-        data:
-          title: "Liquor Cabinet opened"
-          message: >-
-            Liquor Cabinet (Kitchen) opened —
-            {{ now().strftime('%b %-d, %-I:%M %p') }}.
-      - action: notify.alert_sms
-        data:
-          message: >-
-            HubWise Ops Alert: Facility sensor 'Liquor Cabinet' opened —
-            {{ now().strftime('%b %-d, %-I:%M %p') }}.
-            Reply HELP for help or STOP to opt out.
-          target:
-            - !secret alert_sms_scott
-            - !secret alert_sms_wife
-
-  - alias: "Cabinet - Bar Cabinet opened"
-    id: cabinet_bar_opened
-    triggers:
-      - trigger: state
-        entity_id: binary_sensor.bar_cabinet_doors
-        from: "off"
-        to: "on"
-    actions:
-      - action: notify.send_message
-        target:
-          entity_id:
-            - notify.garage_alert_email_swilson_hubwisetech_com
-            - notify.garage_alert_email_megan
-        data:
-          title: "Bar Cabinet opened"
-          message: >-
-            Bar Cabinet (Rec Room, either door) opened —
-            {{ now().strftime('%b %-d, %-I:%M %p') }}.
-      - action: notify.alert_sms
-        data:
-          message: >-
-            HubWise Ops Alert: Facility sensor 'Bar Cabinet' opened —
-            {{ now().strftime('%b %-d, %-I:%M %p') }}.
-            Reply HELP for help or STOP to opt out.
-          target:
-            - !secret alert_sms_scott
-            - !secret alert_sms_wife
-
   - alias: "Cabinet - sensor tamper detected"
     id: cabinet_tamper_alert
     mode: queued
